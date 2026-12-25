@@ -1,18 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Machine Failure Diagnosis</title>
-
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
+        * { box-sizing: border-box; }
         body {
             margin: 0;
             padding: 30px 16px;
@@ -20,25 +13,12 @@
             background: #f4f6f9;
             color: #263445;
         }
-
-        .container {
-            max-width: 950px;
-            margin: auto;
-        }
-
-        header {
-            margin-bottom: 25px;
-        }
-
-        h1 {
-            color: #183153;
-        }
-
-        .subtitle {
-            color: #667085;
-            line-height: 1.5;
-        }
-
+        .container { max-width: 950px; margin: auto; }
+        header { margin-bottom: 25px; }
+        h1 { color: #183153; }
+        h2 { margin-top: 0; color: #183153; }
+        h3 { color: #263445; }
+        .subtitle { color: #667085; line-height: 1.5; }
         .card {
             background: white;
             border: 1px solid #e1e6ed;
@@ -46,7 +26,6 @@
             padding: 22px;
             margin-bottom: 18px;
         }
-
         .summary {
             display: flex;
             align-items: center;
@@ -54,31 +33,19 @@
             flex-wrap: wrap;
             gap: 12px;
         }
-
-        .count {
-            font-size: 30px;
-            font-weight: bold;
-            color: #183153;
-        }
-
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-
-        select, button {
+        .count { font-size: 30px; font-weight: bold; color: #183153; }
+        label { display: block; font-weight: bold; margin: 14px 0 8px; }
+        input, select, button {
             padding: 12px;
             font-size: 15px;
             border-radius: 6px;
         }
-
-        select {
+        input, select {
             width: 100%;
             border: 1px solid #cbd5e1;
             background: white;
+            color: #263445;
         }
-
         button {
             margin-top: 12px;
             background: #2457a7;
@@ -86,35 +53,24 @@
             border: none;
             cursor: pointer;
         }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .control-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            align-items: end;
         }
-
+        .control-group label { margin-top: 0; }
+        .control-group button { width: 100%; }
+        .help-text { color: #667085; font-size: 13px; margin: 7px 0 0; }
         .readings {
             display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(180px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 12px;
         }
-
-        .reading {
-            background: #f5f7fa;
-            border-radius: 7px;
-            padding: 15px;
-        }
-
-        .reading small {
-            color: #667085;
-            display: block;
-            margin-bottom: 8px;
-        }
-
-        .reading strong {
-            font-size: 18px;
-        }
-
+        .reading { background: #f5f7fa; border-radius: 7px; padding: 15px; }
+        .reading small { color: #667085; display: block; margin-bottom: 8px; }
+        .reading strong { font-size: 18px; }
         .cause {
             padding: 15px;
             margin-top: 12px;
@@ -122,458 +78,334 @@
             background: #fff8ed;
             border-radius: 5px;
         }
-
-        .possible {
-            border-left-color: #d4a326;
-            background: #fffbed;
-        }
-
-        .evidence {
+        .possible { border-left-color: #d4a326; background: #fffbed; }
+        .evidence { margin-top: 10px; font-size: 14px; line-height: 1.8; color: #475467; }
+        .explanation {
             margin-top: 10px;
-            font-size: 14px;
-            line-height: 1.8;
+            padding: 11px 12px;
+            background: #ffffff;
+            border: 1px solid #eadfca;
+            border-radius: 6px;
+            line-height: 1.5;
+            color: #344054;
+        }
+        .muted { color: #667085; }
+        .success { color: #147d43; }
+        .error { color: #b42318; }
+        .notice {
+            padding: 12px 14px;
+            border-radius: 6px;
+            background: #f5f7fa;
             color: #475467;
+            line-height: 1.5;
+            font-size: 14px;
         }
-
-        .muted {
-            color: #667085;
-        }
-
-        .success {
-            color: #147d43;
-        }
-
-        .error {
-            color: #b42318;
-        }
-
-        [hidden] {
-            display: none !important;
-        }
-
-        footer {
-            text-align: center;
-            color: #667085;
-            font-size: 13px;
-            margin-top: 25px;
+        [hidden] { display: none !important; }
+        footer { text-align: center; color: #667085; font-size: 13px; margin-top: 25px; }
+        @media (max-width: 520px) {
+            body { padding: 20px 12px; }
+            .card { padding: 17px; }
         }
     </style>
 </head>
-
 <body>
-
 <div class="container">
-
     <header>
         <h1>Machine Failure Diagnosis</h1>
-
         <p class="subtitle">
-            Investigate machine failures using sensor readings
-            and documented engineering conditions.
+            Investigate machine failures using sensor readings and documented engineering conditions.
         </p>
     </header>
 
     <section class="card summary">
-
         <div>
-            <div class="muted">
-                Recorded machine failures
-            </div>
-
-            <div class="count" id="failureCount">
-                Loading...
-            </div>
+            <div class="muted">Recorded machine failures in the dataset</div>
+            <div class="count" id="failureCount">Loading...</div>
+            <div class="help-text" id="matchingCount"></div>
         </div>
-
-        <div id="pageStatus" class="muted">
+        <div id="pageStatus" class="muted" role="status" aria-live="polite">
             Connecting to server...
         </div>
-
     </section>
-
 
     <section class="card">
-
-        <label for="machineSelect">
-            Select a failed machine
-        </label>
-
-        <select id="machineSelect">
-            <option value="">Loading machines...</option>
-        </select>
-
-        <button id="loadButton">
-            View Diagnosis
-        </button>
-
+        <h2>Find a Machine</h2>
+        <div class="control-row">
+            <div class="control-group">
+                <label for="udiInput">Search by UDI</label>
+                <input id="udiInput" type="number" min="1" step="1" placeholder="Enter machine UDI">
+                <p class="help-text">Search any machine record, including machines not marked as failed.</p>
+                <button id="searchButton" type="button">Search UDI</button>
+            </div>
+            <div class="control-group">
+                <label for="failureFilter">Filter failures by type</label>
+                <select id="failureFilter">
+                    <option value="ALL">All recorded failures</option>
+                    <option value="TWF">TWF - Tool Wear</option>
+                    <option value="HDF">HDF - Heat Dissipation</option>
+                    <option value="PWF">PWF - Power</option>
+                    <option value="OSF">OSF - Overstrain</option>
+                    <option value="RNF">RNF - Random</option>
+                </select>
+                <p class="help-text">This filter uses the selected failure label in the dataset.</p>
+            </div>
+            <div class="control-group">
+                <label for="machineSelect">Or select from the filtered list</label>
+                <select id="machineSelect">
+                    <option value="">Loading machines...</option>
+                </select>
+                <button id="loadButton" type="button">View Diagnosis</button>
+            </div>
+        </div>
     </section>
 
-
     <div id="resultSection" hidden>
-
         <section class="card">
-
             <h2>Machine Information</h2>
-
             <div id="machineInfo" class="readings"></div>
-
         </section>
 
-
         <section class="card">
-
             <h2>Original Dataset Labels</h2>
-
             <p id="recordedLabels"></p>
-
+            <p class="help-text">These labels come from the dataset. They are shown separately from our rule-based diagnosis.</p>
         </section>
 
-
         <section class="card">
-
             <h2>Diagnosis Result</h2>
-
             <p id="diagnosisStatus"></p>
-
             <p id="diagnosisMessage" class="muted"></p>
-
+            <h3>What does this mean?</h3>
+            <div id="diagnosisExplanation" class="notice"></div>
             <h3>Rule Matches</h3>
-
             <div id="confirmedCauses"></div>
-
             <h3>Possible Causes</h3>
-
             <div id="possibleCauses"></div>
-
         </section>
-
 
         <section class="card">
-
             <h2>Diagnosis Limitations</h2>
-
             <ul id="limitations"></ul>
-
         </section>
-
     </div>
 
-
-    <footer>
-        AI4I 2020 Predictive Maintenance Dataset
-        | Rule-based diagnostic tool
-    </footer>
-
+    <footer>AI4I 2020 Predictive Maintenance Dataset | Rule-based diagnostic tool</footer>
 </div>
 
-
 <script>
-
-    const machineSelect =
-        document.getElementById("machineSelect");
-
-    const pageStatus =
-        document.getElementById("pageStatus");
-
-    const loadButton =
-        document.getElementById("loadButton");
-
-    const resultSection =
-        document.getElementById("resultSection");
-
+    const machineSelect = document.getElementById("machineSelect");
+    const failureFilter = document.getElementById("failureFilter");
+    const udiInput = document.getElementById("udiInput");
+    const pageStatus = document.getElementById("pageStatus");
+    const loadButton = document.getElementById("loadButton");
+    const searchButton = document.getElementById("searchButton");
+    const resultSection = document.getElementById("resultSection");
 
     function createReading(label, value) {
-
         const box = document.createElement("div");
         box.className = "reading";
-
         const heading = document.createElement("small");
         heading.textContent = label;
-
         const data = document.createElement("strong");
         data.textContent = value;
-
         box.append(heading, data);
-
         return box;
     }
 
-
     function showError(message) {
-
         pageStatus.textContent = message;
         pageStatus.className = "error";
-
     }
 
-
     async function loadFailures() {
-
+        pageStatus.textContent = "Loading failure list...";
+        pageStatus.className = "muted";
         try {
-
-            const response =
-                await fetch("/api/failures");
-
-            if (!response.ok) {
-                throw new Error("Unable to load failures.");
-            }
-
+            const selectedType = failureFilter.value;
+            const response = await fetch(`/api/failures?type=${encodeURIComponent(selectedType)}`);
             const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Unable to load failures.");
 
-            document.getElementById("failureCount")
-                .textContent = data.count;
+            document.getElementById("failureCount").textContent = data.total_failures;
+            document.getElementById("matchingCount").textContent =
+                `Showing ${data.count} record(s) for: ${selectedType === "ALL" ? "all failure records" : selectedType}`;
 
             machineSelect.replaceChildren();
+            if (data.failures.length === 0) {
+                const emptyOption = document.createElement("option");
+                emptyOption.value = "";
+                emptyOption.textContent = "No machines found for this filter";
+                machineSelect.appendChild(emptyOption);
+            } else {
+                data.failures.forEach(machine => {
+                    const option = document.createElement("option");
+                    option.value = machine.UDI;
+                    option.textContent = `UDI ${machine.UDI} - ${machine["Product ID"]} (${machine.Type})`;
+                    machineSelect.appendChild(option);
+                });
+            }
 
-            data.failures.forEach(machine => {
-
-                const option =
-                    document.createElement("option");
-
-                option.value = machine.UDI;
-
-                option.textContent =
-                    `UDI ${machine.UDI} - ${machine["Product ID"]} (${machine.Type})`;
-
-                machineSelect.appendChild(option);
-
-            });
-
-            pageStatus.textContent =
-                "Connected successfully";
-
+            pageStatus.textContent = "Connected successfully";
             pageStatus.className = "success";
 
             if (data.failures.length > 0) {
-                await loadDiagnosis();
+                udiInput.value = data.failures[0].UDI;
+                await loadDiagnosis(String(data.failures[0].UDI));
+            } else {
+                resultSection.hidden = true;
             }
-
         } catch (error) {
-
             showError(error.message);
-
         }
-
     }
 
-
-    async function loadDiagnosis() {
-
-        const machineId = machineSelect.value;
-
+    async function loadDiagnosis(udiOverride = null) {
+        const machineId = udiOverride !== null ? udiOverride : machineSelect.value;
         if (!machineId) {
-            showError("Please select a machine.");
+            showError("Please enter a UDI or select a machine.");
             return;
         }
 
         loadButton.disabled = true;
+        searchButton.disabled = true;
         loadButton.textContent = "Loading...";
+        searchButton.textContent = "Searching...";
 
         try {
-
-            const response = await fetch(
-                `/api/diagnosis/${encodeURIComponent(machineId)}`
-            );
-
+            const response = await fetch(`/api/diagnosis/${encodeURIComponent(machineId)}`);
             const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error);
-            }
+            if (!response.ok) throw new Error(data.error || "Unable to load diagnosis.");
 
             displayDiagnosis(data);
-
             resultSection.hidden = false;
-
-            pageStatus.textContent =
-                "Diagnosis loaded successfully";
-
+            udiInput.value = data.machine.UDI;
+            pageStatus.textContent = `Showing diagnosis for UDI ${data.machine.UDI}`;
             pageStatus.className = "success";
-
         } catch (error) {
-
+            resultSection.hidden = true;
             showError(error.message);
-
         } finally {
-
             loadButton.disabled = false;
+            searchButton.disabled = false;
             loadButton.textContent = "View Diagnosis";
-
+            searchButton.textContent = "Search UDI";
         }
-
     }
 
+    function explainCause(cause) {
+        const evidence = cause.evidence || {};
+        if (cause.code === "HDF") {
+            return `The temperature difference is ${evidence.temperature_difference_k} K, below the ${evidence.temperature_limit_k} K limit, and the rotational speed is ${evidence.rotational_speed_rpm} rpm, below the ${evidence.speed_limit_rpm} rpm limit. Both conditions are met.`;
+        }
+        if (cause.code === "PWF") {
+            const direction = evidence.condition === "Below minimum" ? "below the minimum" : "above the maximum";
+            return `The calculated power is ${evidence.calculated_power_w} W. This is ${direction} allowed power limit of ${evidence.crossed_limit_w} W. The documented normal range is ${evidence.normal_minimum_w}–${evidence.normal_maximum_w} W.`;
+        }
+        if (cause.code === "OSF") {
+            return `Tool wear multiplied by torque is ${evidence.wear_load_minnm} minNm. For product type ${evidence.product_type}, the limit is ${evidence.crossed_limit_minnm} minNm, so this reading is above the limit.`;
+        }
+        if (cause.code === "TWF") {
+            return `Tool wear is ${evidence.tool_wear_min} minutes, inside the documented ${evidence.documented_minimum_min}–${evidence.documented_maximum_min} minute range. The trigger is random, so this reading alone cannot confirm a tool wear failure.`;
+        }
+        return cause.note || "A possible condition was identified, but the available readings do not provide a more specific explanation.";
+    }
+
+    function makeCauseBox(cause, isPossible) {
+        const box = document.createElement("div");
+        box.className = isPossible ? "cause possible" : "cause";
+        const title = document.createElement("strong");
+        title.textContent = `${cause.code} - ${cause.name}`;
+        const explanation = document.createElement("div");
+        explanation.className = "explanation";
+        explanation.textContent = explainCause(cause);
+        const evidence = document.createElement("div");
+        evidence.className = "evidence";
+        Object.entries(cause.evidence || {}).forEach(([key, value]) => {
+            const line = document.createElement("div");
+            line.textContent = `${key.replaceAll("_", " ")}: ${value}`;
+            evidence.appendChild(line);
+        });
+        box.append(title, explanation, evidence);
+        return box;
+    }
+
+    function displayCauses(containerId, causes, isPossible) {
+        const container = document.getElementById(containerId);
+        container.replaceChildren();
+        if (!causes || causes.length === 0) {
+            container.textContent = "No results available.";
+            return;
+        }
+        causes.forEach(cause => container.appendChild(makeCauseBox(cause, isPossible)));
+    }
 
     function displayDiagnosis(data) {
-
         const machine = data.machine;
         const diagnosis = data.diagnosis;
-
-        // Display machine sensor readings
-
-        const info =
-            document.getElementById("machineInfo");
-
+        const info = document.getElementById("machineInfo");
         info.replaceChildren();
-
         info.append(
             createReading("Machine ID", machine.UDI),
             createReading("Product Type", machine.Type),
-            createReading(
-                "Air Temperature",
-                machine["Air temperature [K]"] + " K"
-            ),
-            createReading(
-                "Process Temperature",
-                machine["Process temperature [K]"] + " K"
-            ),
-            createReading(
-                "Rotational Speed",
-                machine["Rotational speed [rpm]"] + " RPM"
-            ),
-            createReading(
-                "Torque",
-                machine["Torque [Nm]"] + " Nm"
-            ),
-            createReading(
-                "Tool Wear",
-                machine["Tool wear [min]"] + " minutes"
-            )
+            createReading("Air Temperature", machine["Air temperature [K]"] + " K"),
+            createReading("Process Temperature", machine["Process temperature [K]"] + " K"),
+            createReading("Rotational Speed", machine["Rotational speed [rpm]"] + " RPM"),
+            createReading("Torque", machine["Torque [Nm]"] + " Nm"),
+            createReading("Tool Wear", machine["Tool wear [min]"] + " minutes")
         );
 
-
-        // Display original failure labels
-
-        document.getElementById("recordedLabels")
-            .textContent =
-                data.recorded_failure_labels.length > 0
+        document.getElementById("recordedLabels").textContent =
+            data.recorded_failure_labels.length > 0
                 ? data.recorded_failure_labels.join(", ")
                 : "No specific failure labels recorded.";
 
+        const statusLabels = {
+            evidence_found: "Evidence found",
+            possible_only: "Possible cause only",
+            unknown: "No documented rule matched"
+        };
+        document.getElementById("diagnosisStatus").textContent =
+            "Status: " + (statusLabels[diagnosis.status] || diagnosis.status);
+        document.getElementById("diagnosisMessage").textContent = diagnosis.message;
 
-        // Display diagnosis status
-
-        document.getElementById("diagnosisStatus")
-            .textContent = "Status: " + diagnosis.status;
-
-        document.getElementById("diagnosisMessage")
-            .textContent = diagnosis.message;
-
-
-        // Display possible and confirmed causes
-
-        displayCauses(
-            "confirmedCauses",
-            diagnosis.causes,
-            false
-        );
-
-        displayCauses(
-            "possibleCauses",
-            diagnosis.possible_causes,
-            true
-        );
-
-
-        // Display diagnosis limitations
-
-        const limitations =
-            document.getElementById("limitations");
-
-        limitations.replaceChildren();
-
-        diagnosis.limitations.forEach(item => {
-
-            const li = document.createElement("li");
-
-            li.textContent = item;
-
-            limitations.appendChild(li);
-
-        });
-
-    }
-
-
-    function displayCauses(containerId, causes, isPossible) {
-
-        const container =
-            document.getElementById(containerId);
-
-        container.replaceChildren();
-
-        if (!causes || causes.length === 0) {
-
-            container.textContent = "No results available.";
-
-            return;
-
+        const explanations = [];
+        (diagnosis.causes || []).forEach(cause => explanations.push(explainCause(cause)));
+        (diagnosis.possible_causes || []).forEach(cause => explanations.push(explainCause(cause)));
+        if (explanations.length === 0) {
+            explanations.push("No deterministic failure rule matched these readings. This does not guarantee that the machine is free from every possible problem.");
         }
+        document.getElementById("diagnosisExplanation").textContent = explanations.join(" ");
 
-        causes.forEach(cause => {
+        displayCauses("confirmedCauses", diagnosis.causes, false);
+        displayCauses("possibleCauses", diagnosis.possible_causes, true);
 
-            const box = document.createElement("div");
-
-            box.className = isPossible
-                ? "cause possible"
-                : "cause";
-
-            const title = document.createElement("strong");
-
-            title.textContent =
-                cause.code + " - " + cause.name;
-
-            const evidence = document.createElement("div");
-
-            evidence.className = "evidence";
-
-            Object.entries(cause.evidence).forEach(
-                ([key, value]) => {
-
-                    const line =
-                        document.createElement("div");
-
-                    line.textContent =
-                        key.replaceAll("_", " ") + ": " + value;
-
-                    evidence.appendChild(line);
-
-                }
-            );
-
-            box.append(title, evidence);
-
-            if (cause.note) {
-
-                const note = document.createElement("p");
-
-                note.textContent = cause.note;
-
-                box.appendChild(note);
-
-            }
-
-            container.appendChild(box);
-
+        const limitations = document.getElementById("limitations");
+        limitations.replaceChildren();
+        diagnosis.limitations.forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            limitations.appendChild(li);
         });
-
     }
 
-
-    loadButton.addEventListener(
-        "click",
-        loadDiagnosis
-    );
-
-    machineSelect.addEventListener(
-        "change",
-        loadDiagnosis
-    );
-
+    loadButton.addEventListener("click", () => loadDiagnosis());
+    searchButton.addEventListener("click", () => {
+        const enteredUdi = udiInput.value.trim();
+        if (!enteredUdi) {
+            showError("Enter a UDI first.");
+            return;
+        }
+        loadDiagnosis(enteredUdi);
+    });
+    udiInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") searchButton.click();
+    });
+    machineSelect.addEventListener("change", () => {
+        if (machineSelect.value) loadDiagnosis(machineSelect.value);
+    });
+    failureFilter.addEventListener("change", loadFailures);
 
     loadFailures();
-
 </script>
-
 </body>
 </html>
