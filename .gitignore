@@ -1,0 +1,28 @@
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Database generated during setup
+*.db
+
+# Downloaded ZIP archive
+data/dataset.zip
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment and secret files
+.env
+
+# Editor settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Test cache
+.pytest_cache/

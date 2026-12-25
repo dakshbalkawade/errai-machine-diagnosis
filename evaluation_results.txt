@@ -1,0 +1,90 @@
+MACHINE DIAGNOSIS EVALUATION
+=============================================
+Total rows evaluated: 10000
+
+DETERMINISTIC FAILURE COMPARISON
+---------------------------------------------
+
+HDF
+True positives:  103
+False positives: 0
+False negatives: 12
+True negatives:  9885
+Matches: 9988
+Mismatches: 12
+
+PWF
+True positives:  95
+False positives: 0
+False negatives: 0
+True negatives:  9905
+Matches: 10000
+Mismatches: 0
+
+OSF
+True positives:  98
+False positives: 0
+False negatives: 0
+True negatives:  9902
+Matches: 10000
+Mismatches: 0
+
+EXACT ROW-LEVEL COMPARISON
+---------------------------------------------
+Exact matches: 9988
+Exact mismatches: 12
+
+ORIGINAL PARENT-LABEL CONSISTENCY
+---------------------------------------------
+Machine failure vs five failure-mode labels: 27 mismatches
+
+EXCLUDED FROM DETERMINISTIC COMPARISON
+---------------------------------------------
+TWF labels in dataset: 46
+RNF labels in dataset: 19
+TWF is not treated as confirmed from tool wear alone.
+RNF cannot be inferred from sensor readings.
+
+INTERPRETATION
+---------------------------------------------
+A match means the predicted and recorded labels agree for the compared deterministic failure types.
+A mismatch means at least one deterministic failure label differs.
+These results measure agreement with the dataset, not real-world diagnostic accuracy.
+
+FIRST 20 DETERMINISTIC MISMATCHES
+---------------------------------------------
+UDI 3237 | Actual: HDF | Predicted: None
+UDI 3761 | Actual: HDF | Predicted: None
+UDI 3794 | Actual: HDF | Predicted: None
+UDI 3807 | Actual: HDF | Predicted: None
+UDI 3830 | Actual: HDF | Predicted: None
+UDI 4079 | Actual: HDF | Predicted: None
+UDI 4120 | Actual: HDF | Predicted: None
+UDI 4121 | Actual: HDF | Predicted: None
+UDI 4122 | Actual: HDF | Predicted: None
+UDI 4212 | Actual: HDF | Predicted: None
+UDI 4226 | Actual: HDF | Predicted: None
+UDI 4779 | Actual: HDF | Predicted: None
+
+PARENT-LABEL MISMATCH EXAMPLES
+---------------------------------------------
+UDI 1222 | Machine failure: 0 | Labels: RNF
+UDI 1303 | Machine failure: 0 | Labels: RNF
+UDI 1438 | Machine failure: 1 | Labels: None
+UDI 1749 | Machine failure: 0 | Labels: RNF
+UDI 2073 | Machine failure: 0 | Labels: RNF
+UDI 2560 | Machine failure: 0 | Labels: RNF
+UDI 2750 | Machine failure: 1 | Labels: None
+UDI 3066 | Machine failure: 0 | Labels: RNF
+UDI 3453 | Machine failure: 0 | Labels: RNF
+UDI 4045 | Machine failure: 1 | Labels: None
+UDI 4685 | Machine failure: 1 | Labels: None
+UDI 5472 | Machine failure: 0 | Labels: RNF
+UDI 5490 | Machine failure: 0 | Labels: RNF
+UDI 5496 | Machine failure: 0 | Labels: RNF
+UDI 5510 | Machine failure: 0 | Labels: RNF
+UDI 5537 | Machine failure: 1 | Labels: None
+UDI 5554 | Machine failure: 0 | Labels: RNF
+UDI 5640 | Machine failure: 0 | Labels: RNF
+UDI 5942 | Machine failure: 1 | Labels: None
+UDI 6092 | Machine failure: 0 | Labels: RNF
