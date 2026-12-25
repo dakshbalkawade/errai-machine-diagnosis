@@ -1,166 +1,49 @@
+# AI_LOG.md
 
+## AI Usage During Development
 
-\# AI\_LOG.md
+I used ChatGPT as a coding and learning assistant during this assignment. It helped me understand the dataset, explain implementation options, draft and review code, and suggest tests. I did not treat its suggestions as automatically correct. I ran the project on my computer, checked the outputs and kept track of limitations or unexpected results.
 
-
-
-\## AI Usage During Development
-
-
-
-I used ChatGPT during this assignment as a coding assistant and
-
-for understanding technical concepts. I did not treat its
-
-suggestions as automatically correct. I ran the code, checked
-
-the outputs and reviewed unexpected results before accepting
-
-implementation decisions.
-
-
-
-\## 1. AI Usage Record
-
-
+## 1. AI Usage Record
 
 | Step | Tool | What I asked | What I kept or changed | How I checked it |
-
 |---|---|---|---|---|
-
-| Dataset Investigation | ChatGPT | Help me understand the dataset structure and identify useful checks. | Used a Python script to inspect columns, missing values, duplicate IDs and failure labels. | Ran it on the original CSV and reviewed the actual counts and suspicious UDI records. |
-
+| Dataset Investigation | ChatGPT | Help me understand the dataset structure and identify useful checks. | Used a Python script to inspect columns, missing values, duplicate IDs and failure labels. | Ran it on the original CSV and reviewed the counts and suspicious UDI records. |
 | Data Analysis | ChatGPT | Explain how to interpret multiple failure labels and disagreements. | Kept the original records unchanged and documented the inconsistencies separately. | Checked the 27 disagreements and 24 records with multiple failure labels in the output. |
+| Diagnosis Logic | ChatGPT | Help translate documented engineering conditions into Python rules. | Used separate checks for HDF, PWF and OSF. Kept TWF as a possible cause because sensor readings alone cannot confirm the random trigger. | Checked example calculations and ran the diagnosis tests, including exact threshold cases. |
+| Database and API | ChatGPT | Explain how to store readings and expose them through Flask. | Used SQLite for storage and Flask routes to retrieve machine records and their diagnoses. | Confirmed that 10,000 records were imported and checked successful, invalid and missing-UDI requests. |
+| Frontend | ChatGPT | Help connect diagnosis results to a simple browser interface. | Used HTML, CSS and JavaScript to display readings, original labels and supporting evidence. | Ran the app locally and checked different machine records in the browser. |
+| Machine Search and Filters | ChatGPT | Help add direct UDI search, failure-type filters and plain-English diagnosis explanations. | Added a UDI lookup that can also retrieve a normal machine, filters for TWF/HDF/PWF/OSF/RNF, and explanation text alongside the diagnosis evidence. | Ran all 7 API tests, checked the 16 diagnosis tests again, and manually tried the search and filters in the browser. |
+| Testing | ChatGPT | Suggest tests for normal readings, failure conditions and threshold boundaries. | Kept automated tests for the diagnosis rules and added a separate API test file. | Ran `py -m unittest -v test_app.py` (7 passed) and `py test_diagnosis.py` (16 passed). |
+| Evaluation | ChatGPT | Help compare diagnosis output with the original dataset labels. | Used separate evaluation and mismatch-investigation scripts. Kept TWF and RNF out of the deterministic comparison. | Evaluated all 10,000 records and inspected the 12 HDF mismatch records individually. |
 
-| Diagnosis Logic | ChatGPT | Help translate documented engineering conditions into Python rules. | Implemented separate checks for HDF, PWF and OSF. Kept TWF as a possible cause because sensor readings alone cannot confirm the random trigger. | Checked the calculations manually using sample readings and tested the individual conditions. |
+## 2. Where did AI give something wrong or misleading, and how did I notice?
 
-| Database and API | ChatGPT | Explain how to store readings and expose them through Flask. | Used SQLite for storage and Flask for retrieving machine records and their diagnoses. | Confirmed that 10,000 records were imported and tested successful, invalid and missing-ID requests. |
+One early explanation about the HDF mismatches focused too confidently on floating-point precision.
 
-| Frontend | ChatGPT | Help connect the diagnosis results to a simple browser interface. | Used HTML, CSS and JavaScript to display readings, original labels and supporting evidence. | Opened the application locally and selected different machines to check the displayed results. |
+I inspected the 12 records separately. Their displayed temperature difference is 8.6 K, their rotational speed is below 1380 RPM, and their original HDF label is 1. The documented rule says the temperature difference must be below 8.6 K. I kept the strict documented boundary instead of changing the threshold just to increase the match count.
 
-| Testing | ChatGPT | Suggest tests for normal readings, failure conditions and threshold boundaries. | Added automated tests for HDF, PWF, OSF and invalid inputs. | Executed the tests and verified that all 16 test methods passed. |
+The CSV displays the temperature values to one decimal place. The exact values before rounding, and the exact reason the original labels were assigned at this boundary, cannot be confirmed from the available CSV. I therefore recorded this as a boundary disagreement and did not claim a definite cause.
 
-| Evaluation | ChatGPT | Help compare the diagnosis output with the original dataset labels. | Used separate evaluation and mismatch-investigation scripts. Kept TWF and RNF out of the deterministic comparison. | Evaluated all 10,000 records and inspected the 12 HDF mismatch records individually. |
+I also checked the other important conditions with example calculations and automated tests rather than relying only on suggested code.
 
+## 3. Which part did I write or decide without AI, and why?
 
+I carried out the local project setup, downloaded and inspected the dataset, ran the scripts and commands on my computer, checked the database, and tested the application in the browser. I observed the actual outputs and decided whether the results matched what the project was supposed to show.
 
-\## 2. Where did AI give something wrong or misleading, and how did I notice?
+Some important project decisions I reviewed were:
 
+- Keeping the original dataset unchanged so the investigation remains traceable.
+- Using SQLite because this is a small local project and does not need a separate database server.
+- Keeping the diagnosis rule-based instead of adding an unnecessary trained model.
+- Showing supporting evidence rather than displaying only a failure name.
+- Reporting uncertainty for TWF and RNF instead of forcing a diagnosis from insufficient readings.
+- Keeping the documented HDF threshold unchanged even though 12 dataset records did not match that rule at the displayed boundary.
 
+AI helped with code and explanations. I still need to practise reading and changing the code independently so I can explain each part clearly.
 
-One explanation about the HDF mismatches initially focused
+## 4. Which part of the code do I understand least?
 
-too confidently on floating-point precision.
+I understand the purpose of the dataset and how the machine readings are stored in the SQLite database better than the rest of the application.
 
-
-
-I investigated the 12 records separately and found that their
-
-displayed temperature difference was exactly 8.6 K, while
-
-their original HDF label was 1.
-
-
-
-The documented rule specifies a temperature difference below
-
-8.6 K. I therefore kept the strict boundary condition instead
-
-of changing the threshold just to increase the match count.
-
-
-
-The exact reason for the original label differences cannot
-
-be confirmed from the available CSV values.
-
-
-
-This investigation also helped me understand why boundary
-
-conditions and the precision of sensor values matter in
-
-engineering calculations.
-
-
-
-I checked the other important conditions using manual
-
-calculations and automated tests rather than relying only
-
-on the suggested code.
-
-
-
-\## 3. Which part did I write or decide without AI, and why?
-
-
-
-I handled the local project setup, dataset download, execution
-
-of scripts, database verification and application testing.
-
-
-
-I also reviewed the actual investigation results and kept
-
-the original dataset unchanged.
-
-
-
-A few important implementation decisions were:
-
-
-
-\- Using SQLite because the project is small and does not
-
-&#x20; require a separate database server.
-
-\- Keeping the diagnosis rule-based rather than introducing
-
-&#x20; an unnecessary trained model.
-
-\- Showing supporting evidence instead of displaying only
-
-&#x20; a failure name.
-
-\- Reporting uncertain outcomes rather than forcing a
-
-&#x20; diagnosis when the available readings are insufficient.
-
-\- Keeping the documented HDF threshold unchanged even
-
-&#x20; though 12 dataset records did not match.
-
-
-
-I used AI assistance for implementation, but checked the
-
-outputs and reviewed the decisions before accepting them.
-
-
-
-\## 4. Which part of the code do I understand least?
-
-
-
-I am comfortable with the overall data flow, SQL queries,
-
-basic Python conditions and the failure calculations.
-
-
-
-I still need more practice with floating-point precision,
-
-how Flask handles requests and responses, and how the
-
-frontend communicates with backend APIs.
-
-
-
-I plan to improve these areas by reviewing the relevant
-
-functions and practising small modifications without AI.
-
-
-
+I still need more practice with the diagnosis function, Flask request and response handling, and how JavaScript calls the backend API and displays the returned data. I plan to review these parts one at a time and practise making small changes without AI assistance so I can explain the flow during a technical discussion.
